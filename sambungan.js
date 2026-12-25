@@ -17,8 +17,9 @@
   if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 
   /* ---------- Popup pasang ---------- */
-  var acara = null, dalamApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var siap = false, acara = null, dalamApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   var UA = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), android = /Android/.test(UA);
+  var bukanChrome = /SamsungBrowser|; wv\)|FBAN|FBAV|Instagram|MiuiBrowser|HuaweiBrowser|OPR\/|EdgA|Firefox/.test(UA);
   var mula = Date.now(), dariLain = /[?&]pasang=1/.test(location.search);
   if (dariLain) history.replaceState(null, '', location.pathname);
   function $(i) { return document.getElementById(i); }
@@ -29,15 +30,17 @@
     $('pasang').hidden = false; ($('psgB').hidden ? $('psgN') : $('psgB')).focus({ preventScroll: true });
   }
   function jenis() { return ios ? 'ios' : acara || android ? 'butang' : 'menu'; }
-  function minta() { var a = acara; acara = null; $('pasang').hidden = true; a.prompt(); }
+  function minta() { var a = acara; acara = null; $('pasang').hidden = true; a.prompt();
+    if (a.userChoice) a.userChoice.then(function (p) { if (p.outcome === 'accepted' && !siap) { $('psgS').innerHTML = 'Telefon sedang memasang. Ikon <b>Mutqin</b> akan keluar di skrin utama sebentar lagi.'; buka('siap'); } });
+  }
   // Pelayar dalam app lain (WhatsApp, Samsung dan sebagainya) tidak boleh memasang. Buka terus dalam Chrome.
   function keChrome() {
     if (dariLain) return buka('menu');
     location.href = 'intent://' + location.host + location.pathname + '?pasang=1#Intent;scheme=https;package=com.android.chrome;end';
-    setTimeout(function () { if (!document.hidden) buka('menu'); }, 2500);
+    setTimeout(function () { if (!document.hidden) buka('menu'); }, 1500);
   }
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); acara = e; if (!android && document.readyState !== 'loading') buka('butang'); });
-  addEventListener('appinstalled', function () { acara = null; $('psgP').hidden = true; buka('siap'); });
+  addEventListener('appinstalled', function () { acara = null; siap = true; $('psgS').innerHTML = 'Sudah dipasang. Buka <b>Mutqin</b> di skrin utama telefon.'; $('psgP').hidden = true; buka('siap'); });
   document.addEventListener('DOMContentLoaded', function () {
     if (dalamApp) return;
     $('psgP').hidden = false;
@@ -48,7 +51,7 @@
       if (acara) return minta();
       if (!android) return buka('menu');
       // Chrome kadang-kadang perlu sesaat dua selepas halaman dibuka
-      var had = Math.max(0, (dariLain ? 6000 : 2500) - (Date.now() - mula)), tamat = Date.now() + had;
+      var had = Math.max(0, (dariLain ? 3500 : bukanChrome ? 0 : 1500) - (Date.now() - mula)), tamat = Date.now() + had;
       b.disabled = true; b.textContent = 'Sebentar';
       (function tunggu() {
         if (!acara && Date.now() < tamat) return setTimeout(tunggu, 100);
