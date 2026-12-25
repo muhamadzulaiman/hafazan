@@ -1,5 +1,5 @@
 /* Simpan paparan supaya app dibuka cepat dan boleh dibuka tanpa internet. Data sentiasa datang dari Google Sheet. */
-var SIMPAN = 'hafazan-5', FAIL = ['./', 'sambungan.js', 'manifest.webmanifest', 'ikon-192.png'];
+var SIMPAN = 'hafazan-6', FAIL = ['./', 'sambungan.js', 'manifest.webmanifest', 'ikon-192.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(SIMPAN).then(function (c) { return c.addAll(FAIL.map(function (f) { return new Request(f, { cache: 'reload' }); })); })); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (k) {
