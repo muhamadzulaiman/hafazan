@@ -19,6 +19,8 @@
   /* ---------- Popup pasang ---------- */
   var acara = null, dalamApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   var UA = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), android = /Android/.test(UA);
+  var mula = Date.now(), dariLain = /[?&]pasang=1/.test(location.search);
+  if (dariLain) history.replaceState(null, '', location.pathname);
   function $(i) { return document.getElementById(i); }
   function buka(jenis) {
     if (dalamApp || !$('pasang')) return;
@@ -26,8 +28,15 @@
     $('psgB').hidden = jenis !== 'butang'; $('psgN').textContent = jenis === 'butang' ? 'Nanti' : 'Tutup';
     $('pasang').hidden = false; ($('psgB').hidden ? $('psgN') : $('psgB')).focus({ preventScroll: true });
   }
-  function jenis() { return acara ? 'butang' : ios ? 'ios' : 'menu'; }
-  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); acara = e; if (document.readyState !== 'loading') buka('butang'); });
+  function jenis() { return ios ? 'ios' : acara || android ? 'butang' : 'menu'; }
+  function minta() { var a = acara; acara = null; $('pasang').hidden = true; a.prompt(); }
+  // Pelayar dalam app lain (WhatsApp, Samsung dan sebagainya) tidak boleh memasang. Buka terus dalam Chrome.
+  function keChrome() {
+    if (dariLain) return buka('menu');
+    location.href = 'intent://' + location.host + location.pathname + '?pasang=1#Intent;scheme=https;package=com.android.chrome;end';
+    setTimeout(function () { if (!document.hidden) buka('menu'); }, 2500);
+  }
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); acara = e; if (!android && document.readyState !== 'loading') buka('butang'); });
   addEventListener('appinstalled', function () { acara = null; $('psgP').hidden = true; buka('siap'); });
   document.addEventListener('DOMContentLoaded', function () {
     if (dalamApp) return;
@@ -35,12 +44,19 @@
     $('psgP').onclick = function () { buka(jenis()); };
     $('psgN').onclick = function () { $('pasang').hidden = true; };
     $('psgB').onclick = function () {
-      if (!acara) return buka(jenis());
-      var a = acara; acara = null; $('pasang').hidden = true; a.prompt();
+      var b = this;
+      if (acara) return minta();
+      if (!android) return buka('menu');
+      // Chrome kadang-kadang perlu sesaat dua selepas halaman dibuka
+      var had = Math.max(0, (dariLain ? 6000 : 2500) - (Date.now() - mula)), tamat = Date.now() + had;
+      b.disabled = true; b.textContent = 'Sebentar';
+      (function tunggu() {
+        if (!acara && Date.now() < tamat) return setTimeout(tunggu, 100);
+        b.disabled = false; b.textContent = 'Pasang';
+        if (acara) minta(); else keChrome();
+      })();
     };
-    if (acara) buka('butang');
-    else if (ios) buka('ios');
-    else if (android) setTimeout(function () { if (!acara && $('pasang').hidden && !$('masuk').hidden) buka('menu'); }, 5000);
+    if (acara || ios || android) buka(jenis());
   });
 
   /* ---------- Butang Balik telefon menutup mushaf, bukan keluar dari app ---------- */
