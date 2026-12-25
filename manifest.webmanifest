@@ -1,6 +1,6 @@
 {
-  "name": "Persediaan Hafazan",
-  "short_name": "Hafazan",
+  "name": "Mutqin",
+  "short_name": "Mutqin",
   "description": "Jadual murajaah, mushaf dan catatan kesalahan",
   "lang": "ms",
   "id": "./",
@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c3b33",
-  "theme_color": "#0c3b33",
+  "background_color": "#4a1738",
+  "theme_color": "#4a1738",
   "icons": [
     { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
