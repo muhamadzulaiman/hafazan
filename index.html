@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Mutqin</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#4a1738">
@@ -291,12 +291,21 @@ nav button[aria-current=page]{background:var(--tinta);color:#fff}
 .kiraan .cip{width:48px;font-size:20px;border-radius:8px}.kiraan .cip:disabled{opacity:.4}
 .panel .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:17px}
 .panel .hd button{border:0;border-radius:14px;background:var(--tinta);color:#fff;min-height:44px;padding:0 18px;font-size:16px;font-weight:600}
-.panel .lama{font-size:14px;color:var(--lembut);margin-bottom:8px}
+.panel .lama{list-style:none;padding:0;margin:0 0 10px;font-size:15px;line-height:1.45;color:var(--lembut)}.panel .lama li{display:flex;gap:8px;padding:6px 0}.panel .lama li+li{border-top:1px solid var(--garis)}.panel .lama .ik{flex:none;margin-top:3px}.panel .lama b{color:var(--dak)}
+.lagiS{font-size:13px;color:var(--lembut);margin:-4px 0 8px}.tnyS{font-weight:700;margin:4px 0 8px}
+html{touch-action:pan-x pan-y}
+#pilihU{position:fixed;inset:0;z-index:45;background:var(--latar,#f6f5f4);display:flex;flex-direction:column}
+.puA{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:#fff;border-bottom:1px solid var(--garis)}.puA b{display:block;font-size:20px;font-weight:800}.puA .btn{flex:none}
+#puS{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 16px 20px}#puS h2{display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin:16px 2px 8px}#puS h2 span{font-weight:500;color:var(--lembut)}
+.puB{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:18px;padding:10px 14px;margin-bottom:8px;color:var(--dak)}.puB[aria-checked=true]{border-color:var(--tinta)}
+.puB .tik{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--garis2);display:grid;place-items:center}.puB[aria-checked=true] .tik{background:var(--tinta);border-color:var(--tinta)}.puB[aria-checked=true] .tik::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.puT{flex:1;min-width:0}.puT b,.puT .kecil{display:block}.puT b{font-size:15px}.puT .ik{display:inline-block;vertical-align:-2px;margin-right:6px}.puK{display:block;font-size:25px;line-height:1.75;min-height:44px;text-align:right;white-space:nowrap;overflow:hidden}.puK mark{background:#f6b5ae;color:inherit;border-radius:4px}
+.puW{display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--garis)}.puW .emas{flex:1;min-height:54px}.puW .emas:disabled{opacity:.5}
 .panel .st{display:flex;margin-bottom:8px}
 .cip{border:1px solid var(--garis2);background:#fff;min-height:44px;padding:6px 11px;font-size:15px}
 .st .cip{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:6px;font-weight:600;margin-left:-1px}
 .st .cip:first-child{border-radius:14px 0 0 14px;margin-left:0}
-.st .cip:last-child{border-radius:0 14px 14px 0}
+.st .cip:last-child{border-radius:0 14px 14px 0}.st .cip:only-child{border-radius:14px}
 .st .cip[aria-pressed=true]{position:relative;font-weight:700}
 .cip.T[aria-pressed=true]{background:var(--kuning);border-color:var(--kuningG);color:#2b2100}
 .cip.S[aria-pressed=true]{background:var(--merah);border-color:var(--merah);color:#fff}
@@ -402,6 +411,11 @@ nav button[aria-current=page]{background:var(--tinta);color:#fff}
   </div>
 </section>
 
+<section id="pilihU" role="dialog" aria-modal="true" aria-labelledby="puH" hidden>
+  <div class="puA"><div><b id="puH">Pilih tempat uji</b><span class="kecil">3 paling lemah sudah ditanda</span></div><button class="btn" id="puA"></button></div>
+  <div id="puS"></div>
+  <div class="puW"><button class="btn" id="puX">Batal</button><button class="btn emas" id="puM"></button></div>
+</section>
 <button class="simpan" id="belum" hidden></button>
 <div id="toast" role="status" hidden></div>
 <div id="tirai" hidden><div role="dialog" aria-modal="true"><h2 id="dT"></h2><p id="dP"></p><div class="aksi" id="dA"></div></div></div>
@@ -1081,13 +1095,13 @@ function tugasan(t,r,kd){
       utama:bk('data-lemah="'+lem.join(',')+'"','Buka muka lemah'),btn:lem.length?[bk('data-lemah="'+lem.join(',')+'"')]:[]});
   }
   if(r.para.length){
-    var beres=U?r.pu:r.pr,n=U&&!beres?senaraiUji(r.para,t).length:0,k=(U?'pu:':'pr:')+t;
+    var beres=U?r.pu:r.pr,n=U&&!beres?senaraiUji(r.para,t,1).length:0,k=(U?'pu:':'pr:')+t;
     x={slot:'Para sabak',us:r.para,siap:beres,info:[U?(r.pr?esc(T.nama)+' sudah baca':'Belum dibaca'):'Baca sendiri'],j:kira(r.para,kd)};
     if(beres){x.info=[];x.btn=[bk('data-buka="p"'),['data-batal="'+k+'"','Batal']]}
     else{
-      x.utama=n?['data-uji="1"','Uji '+n+' tempat']:bk('data-buka="p"',sambung('p')||'Buka mushaf');
+      x.utama=n?['data-uji="1"','Pilih tempat uji']:bk('data-buka="p"',sambung('p')||'Buka mushaf');
       x.kedua=[['data-siap="'+k+'"','Siap']];if(n)x.kedua.unshift(bk('data-buka="p"'));
-      x.btn=[n?['data-uji="1"','Uji '+n]:bk('data-buka="p"'),['data-siap="'+k+'"','Siap']];
+      x.btn=[n?['data-uji="1"','Uji']:bk('data-buka="p"'),['data-siap="'+k+'"','Siap']];
     }
     o.push(x);
   }else o.push({slot:'Para sabak',nama:'Tiada hari ini',tiada:1,info:[r.sNext===null?'Tumpu pada muka lemah dan ammokhtar.':'Bermula selepas sabak pertama.']});
@@ -1481,7 +1495,7 @@ function fokusMurid(){
 }
 function hMushaf(){
   var kd=keadaan(),s=selesai(),ini=0;while(ini<20&&s['s:'+ini])ini++;
-  var o='<header class="wajah tajuk"><h1>Mushaf</h1><p class="kecil">Tekan perkataan untuk tanda. Satu ayat, tekan nombor ayatnya.</p><div class="petunjuk">'+
+  var o='<header class="wajah tajuk"><h1>Mushaf</h1><p class="kecil">Tekan perkataan untuk tanda. Satu ayat, tekan nombor ayatnya. Tekan tanda yang ada untuk tengok butirannya.</p><div class="petunjuk">'+
     '<span class="titik">'+ikon('S')+'Salah</span><span class="titik">'+ikon('T')+'Teragak</span><span class="titik">'+ikon('M')+'Tersangkut</span></div></header><section class="papan">';
   for(var j=10;j>=1;j--){
     o+='<div class="jilid"><div class="kulit wajah"><b><span class="sr">Juz </span>'+j+'</b></div><div class="belah">';
@@ -1628,35 +1642,45 @@ function tanda(p,st,kali,sebab,nota){
   rekod({jenis:'tanda',tarikh:B.t,slot:B.slot,bahagian:x.u.nama+' m'+x.ke,ms:x.ms,baris:p.n,kal:p.k,ayat:ayatBaris(x.ms,p.n,p.k),st:st,
     kali:st==='S'?(kali||1):1,sebab:g?(sebab||''):'',nota:st==='X'||st==='L'?'':(nota||'')});
 }
+var tekanT={k:'',t:0};            // tanda yang baru dibuat: tekan lagi dalam 5 saat menukar teragak kepada salah
 function tekan(p){
   tutupPanel();
-  var ms=B.m[B.i].ms,a=p.n+'-'+p.k,h=tandaHari(ms)[a];
+  var ms=B.m[B.i].ms,a=p.n+'-'+p.k,h=tandaHari(ms)[a],s=keadaan()[ms+'-'+a],U=D.peranan==='USTAZ',laju=U&&h&&tekanT.k===ms+'-'+a&&Date.now()-tekanT.t<5000;
+  // Tempat yang sudah bertanda: tunjuk butirannya dahulu, rekod tidak berubah
+  if((h||s)&&!laju){tekanT.k='';pilih=p;lukisMuka();return lukisPanel()}
   ingat(p);
-  if(D.peranan==='USTAZ'){
+  if(U){
     if(!h||h.st==='L')tanda(p,'T');
     else if(h.st==='T')tanda(p,'S',1,h.sebab,h.nota);
     else tanda(p,'S',Math.min(9,(h.kali||1)+1),h.sebab,h.nota);
-    pilih=p;
-  }else{
-    var s=keadaan()[ms+'-'+a],ada=h||(s&&s.rumah);
-    tanda(p,ada?'X':'M');pilih=null;
-  }
+    pilih=p;tekanT={k:ms+'-'+a,t:Date.now()};
+  }else{tanda(p,'M');pilih=null}
   lukisMuka();
+}
+function sejarahTempat(kunci){
+  // Tanda terakhir dalam setiap sesi yang lepas, yang terbaharu di atas
+  var g={};(IDX.bar[kunci]||[]).forEach(function(e){if(!(e.tarikh===B.t&&e.slot===B.slot&&e.oleh===D.peranan))g[e.tarikh+'|'+e.slot+'|'+e.oleh]=e});
+  return Object.keys(g).map(function(k){return g[k]}).filter(function(e){return NAMAST[e.st]}).sort(function(a,b){return a.tarikh<b.tarikh?1:a.tarikh>b.tarikh?-1:0});
 }
 var SEBAB=[['sambungan','Lupa sambungan'],['serupa','Tertukar ayat serupa'],['kalimah','Salah kalimah/baris'],['tajwid','Tajwid']];
 var SEBABA=[['kukuh','Ayat belum kukuh'],['awal','Lupa awal ayat'],['sambungan','Lupa sambungan'],['serupa','Tertukar ayat serupa']];
 function lukisPanel(){
   var x=B.m[B.i],a=pilih.n+'-'+pilih.k,h=tandaHari(x.ms)[a],s=keadaan()[x.ms+'-'+a],U=D.peranan==='USTAZ',p=$('panel'),st=h?h.st:'';
-  if(!h){tutupPanel();return}
+  if(!h&&!s){tutupPanel();return}
+  tekanT.k='';
   var c=function(k,v,n,on){return'<button class="cip '+(k==='st'?v:'')+'" data-'+k+'="'+v+'" aria-pressed="'+(on?'true':'false')+'">'+(k==='st'?ikon(v):'')+n+'</button>'};
-  var lama=IDX.bar[x.ms+'-'+a].filter(function(e){return e.oleh==='USTAZ'&&e.tarikh<B.t&&(e.st==='S'||e.st==='T')});
+  var lama=sejarahTempat(x.ms+'-'+a),SLOT={sabak:'sabak',para:'para sabak',mokhtar:'ammokhtar'};
   var o='<div class="hd"><b>'+(pilih.k>=SA?'Satu ayat':'Baris '+pilih.n)+' <span class="kata" dir="rtl"></span></b><button data-tutupp="1">Tutup</button></div>';
-  if(lama.length){var z=lama[lama.length-1];o+='<p class="lama">Pernah '+NAMAST[z.st]+' pada '+tulis(z.tarikh)+(z.sebab?', '+sebabNama(z.sebab).toLowerCase():'')+(z.nota?'. '+esc(z.nota):'')+'</p>'}
+  if(lama.length)o+='<ul class="lama">'+lama.slice(0,3).map(function(z){
+    var N=z.st==='T'&&!U?'Kurang lancar':NAMA2[z.st];
+    return'<li>'+ikon(z.st)+'<span><b>'+N+(z.kali>1?' ×'+z.kali:'')+'</b> '+(z.tarikh===B.t?'hari ini':tulis(z.tarikh))+(SLOT[z.slot]?', '+SLOT[z.slot]:'')+(z.oleh==='RUMAH'?', ditanda '+(U?'murid':'sendiri'):'')+(z.sebab?'<br>'+sebabNama(z.sebab):U&&z.oleh==='USTAZ'&&z.st!=='L'?'<br>Sebab belum diisi':'')+(z.nota?'<br>'+esc(z.nota):'')+'</span></li>'}).join('')+'</ul>'+(lama.length>3?'<p class="lagiS">'+(lama.length-3)+' rekod lebih awal</p>':'');
   if(U){
-    o+='<div class="st">'+c('st','T','Teragak',st==='T')+c('st','S','Salah',st==='S')+(lama.length||(s&&s.rumah)||st==='L'?c('st','L','Lancar',st==='L'):'')+c('st','X','Padam',false)+'</div>';
+    var lg=!h&&lama.length?' lagi':'';
+    if(!h)o+='<p class="tnyS">Kali ini macam mana?</p>';
+    o+='<div class="st">'+c('st','T','Teragak'+lg,st==='T')+c('st','S','Salah'+lg,st==='S')+(lama.length||(s&&s.rumah)||st==='L'?c('st','L','Lancar',st==='L'):'')+(h?c('st','X','Padam',false):'')+'</div>';
     if(st==='S')o+='<div class="kiraan"><span>'+(pilih.k>=SA?'Berapa kali salah ayat ini':'Berapa kali salah di sini')+'</span><button class="cip" data-kali="-1" aria-label="Kurang"'+(h.kali<2?' disabled':'')+'>−</button><b>'+(h.kali||1)+'</b><button class="cip" data-kali="1" aria-label="Tambah"'+(h.kali>8?' disabled':'')+'>+</button></div>';
     if(st==='T'||st==='S')o+='<div class="sb">'+(pilih.k>=SA?SEBABA:SEBAB).map(function(q){return c('sb',q[0],q[1],h.sebab===q[0])}).join('')+'</div>';
-  }else o+='<div class="st">'+c('st','M','Tersangkut',st==='M')+c('st','X','Padam',false)+'</div>';
+  }else o+='<div class="st">'+c('st','M',h?'Tersangkut':'Saya tersangkut di sini',st==='M')+(h||s&&s.rumah?c('st','X','Padam',false):'')+'</div>';
   if(st&&st!=='L')o+='<input id="nota" maxlength="200" placeholder="Catatan (jika perlu)" aria-label="Catatan" value="'+esc(h.nota)+'">';
   p.innerHTML=o;p.hidden=false;
   var w=paparan&&unsur(paparan.br[pilih.n-1],pilih.k),kt=p.querySelector('.kata');
@@ -1671,14 +1695,14 @@ function ambilNota(){
 function gerak(d){
   if(B.uji||B.opt.ulang||B.opt.tebuk&&B.opt.tebuk.murid)return;
   var i=B.i+d;if(i<0||i>=B.m.length)return;
-  tutupPanel();pilih=null;if(!B.opt.tebuk)B.undur=[];B.i=i;$('skrol').scrollTop=0;lukisMuka();simpanSesi();
+  tutupPanel();pilih=null;tekanT.k='';if(!B.opt.tebuk)B.undur=[];B.i=i;$('skrol').scrollTop=0;lukisMuka();simpanSesi();
 }
 function tutupBaca(){tutupPanel();simpanSesi();pilih=null;lukisKe++;$('baca').hidden=true;lukisBelum();hantar();lukis()}
 
 /* ----- Kalimah, bar bawah dan ujian ----- */
 
 function kunciT(e){return e.ms+'-'+e.baris+'-'+(e.kal||1)}
-function senaraiUji(us,t){
+function senaraiUji(us,t,semua){
   // 8 tempat paling lemah dalam para sabak + 3 tempat lama. Yang sudah diuji hari ini tidak diulang.
   var kd=keadaan(),dlm=[],luar=[];
   Object.keys(kd).forEach(function(k){
@@ -1688,7 +1712,7 @@ function senaraiUji(us,t){
     (us.some(function(u){return x.ms>=u.dari&&x.ms<=u.ke})?dlm:luar).push(x);
   });
   var berat=function(a,b){return b.mata-a.mata||a.ms-b.ms||a.n-b.n||a.k-b.k};
-  return dlm.sort(berat).slice(0,8).concat(luar.sort(berat).slice(0,3));
+  return dlm.sort(berat).slice(0,semua?999:8).concat(luar.sort(berat).slice(0,3));
 }
 function sesi(kunci){
   try{var s=JSON.parse(stor.get('sesi')||'null');return s&&s.k===kunci&&s.t===hariIni()&&s.o===D.peranan?s:null}catch(e){return null}
@@ -1735,7 +1759,7 @@ function lukisBar(){
   if(tb){$('navm').hidden=$('ujim').hidden=$('ulangm').hidden=$('petua').hidden=true;return lukisBarTebuk()}
   $('petua').textContent=B.opt.soal?'Tekan perkataan permulaan soalan. Tekan lagi untuk buang.':'Tersangkut? Tekan perkataan itu. Satu ayat lemah? Tekan nombor ayatnya.';
   $('navm').hidden=!!uj||!!ul;$('ujim').hidden=!uj;$('ulangm').hidden=!ul;$('petua').hidden=!B.opt.soal&&(!mur||!!ul||B.i>0);
-  $('bkTajuk').textContent=x.u.nama;$('maju').firstChild.style.width=(uj?uj.i/uj.s.length:ul?(ul.i+ul.n/kaliUlang(ul.s[ul.i]))/ul.s.length:(B.i+1)/B.m.length)*100+'%';
+  $('tutup').textContent='Tutup';$('bkTajuk').textContent=x.u.nama;$('maju').firstChild.style.width=(uj?uj.i/uj.s.length:ul?(ul.i+ul.n/kaliUlang(ul.s[ul.i]))/ul.s.length:(B.i+1)/B.m.length)*100+'%';
   if(ul){
     $('bkTajuk').textContent='Tempat '+(ul.i+1)+' daripada '+ul.s.length;
     var fu=faseUlang(ul),jk=fu<0||fu===0?KALI_ULANG:fu===1?KALI_TUTUP:1,sk=fu<1?ul.n:ul.n-KALI_ULANG-(fu===2?KALI_TUTUP:0);
@@ -1747,6 +1771,7 @@ function lukisBar(){
   }
   if(mur)$('bkTajuk').textContent=x.u.nama+', muka '+x.ke+'/'+x.drp;
   if(uj){
+    $('tutup').textContent='Berhenti';
     var q=uj.s[uj.i],k=kd[q.ms+'-'+q.n+'-'+q.k],e=k&&k.ustaz;
     $('ujiT').innerHTML='<b>Tempat '+(uj.i+1)+' daripada '+uj.s.length+'</b><span>'+(e?[q.k>=SA?'Satu ayat':'',
       (k.st==='S'?'Salah':'Teragak')+(k.kali>1?' ×'+k.kali:''),k.hari>1?'berulang '+k.hari+' hari':'',sebabNama(e.sebab),esc(e.nota),(selesai()['u:'+q.ms+'-'+q.n+'-'+q.k]||'')>=e.tarikh?'murid sudah ulang':''].filter(Boolean).join(' · '):'')+'</span>';
@@ -1770,7 +1795,7 @@ function keTempat(){
   if(uj.i>=uj.s.length){
     var a=uj.lancar+' lancar, '+uj.salah+' masih salah.';
     uj.i=uj.s.length-1;pilih=null;lukisMuka();
-    tanya('Ujian selesai',a+(uj.salah?'\nYang masih salah akan keluar lagi esok.':''),[['Undur',function(){undur()}],['Selesai',function(){var s=B.opt.siap;B.uji=null;tutupBaca();if(s)siapkan(s,'1');lukis();scrollTo(0,0)},1]]);
+    tanya('Ujian selesai',a+(uj.salah?'\nYang masih salah akan keluar lagi esok.':''),[['Undur',function(){undur()}]].concat(senaraiUji(rancang(B.t).para,B.t,1).length?[['Uji lagi',function(){B.uji=null;tutupBaca();pilihUji()}]]:[],[['Selesai',function(){var s=B.opt.siap;B.uji=null;tutupBaca();if(s)siapkan(s,'1');lukis();scrollTo(0,0)},1]]));
     return;
   }
   var q=uj.s[uj.i],i=-1;
@@ -2054,6 +2079,43 @@ function tebukSendiri(){
 }
 
 /* ================= DIALOG ================= */
+/* ----- Pilih tempat yang hendak diuji ----- */
+var PU=null;
+function pilihUji(){
+  var t=hariIni(),r=rancang(t),L=senaraiUji(r.para,t,1);if(!L.length)return;
+  PU={L:L,r:r,t:t,on:L.map(function(q,i){return i<3})};
+  var dlm=function(q){return r.para.some(function(u){return q.ms>=u.dari&&q.ms<=u.ke})},kd=keadaan(),k='',h='';
+  L.forEach(function(q,i){
+    var g=dlm(q)?r.para.map(function(u){return u.nama}).join(' + '):'Tempat lama';
+    if(g!==k){k=g;h+='<h2>'+g+'<span>'+L.filter(function(z){return dlm(z)===dlm(q)}).length+' tempat</span></h2>'}
+    var z=kd[q.ms+'-'+q.n+'-'+q.k],e=z.ustaz,lk=lokasi(q.ms);
+    h+='<button class="puB" role="checkbox" data-pu="'+i+'"><i class="tik"></i><span class="puT"><span class="puK" dir="rtl" data-puk="'+i+'"></span><b>'+ikon(z.st)+NAMA2[z.st]+(z.kali>1?' ×'+z.kali:'')+(z.hari>1?', berulang '+z.hari+' hari':'')+'</b><span class="kecil">'+(e.sebab?sebabNama(e.sebab):'Sebab belum diisi')+(e.nota?'. '+esc(e.nota):'')+'</span><span class="kecil">'+(dlm(q)&&r.para.length<2?'':lk.u.nama+', ')+'muka '+lk.ke+(q.k>=SA?', satu ayat':', baris '+q.n)+'</span></span></button>';
+  });
+  $('puS').innerHTML=h;$('pilihU').hidden=false;$('puS').scrollTop=0;kemasPU();
+  try{history.pushState({pu:1},'')}catch(x){}
+  // Perkataannya diambil terus daripada mushaf yang telah disahkan
+  L.forEach(function(q,i){sediaMuka(q.ms).then(function(){
+    var w=$('puS').querySelector('[data-puk="'+i+'"]');if(!w||!PU||PU.L!==L||!sahMuka(q.ms))return;
+    var v=q.k>=SA?ayatPada(q.ms,q.n,q.k):null,n=v?v.a.n:q.n,m=v?v.a.k:q.k,isi=lukisBaris(MUKA[q.ms][n-1]);w.style.fontFamily=isi.style.fontFamily;
+    isi._kl.forEach(function(x,j){j++;if(v?j<m||j>m+3:j<m-2||j>m+1)return;var y=document.createElement(v||j!==m?'span':'mark');y.textContent=x.textContent;w.appendChild(y)});
+  }).catch(function(){})});
+}
+function kemasPU(){
+  var n=PU.on.filter(Boolean).length;
+  Array.prototype.forEach.call($('puS').querySelectorAll('[data-pu]'),function(b){b.setAttribute('aria-checked',String(PU.on[+b.dataset.pu]))});
+  $('puM').disabled=!n;$('puM').textContent=n?'Uji '+n+' tempat':'Pilih sekurang-kurangnya satu';$('puA').textContent=n===PU.L.length?'Kosongkan':'Pilih semua';
+}
+function tutupPU(balik){if($('pilihU').hidden)return;$('pilihU').hidden=true;PU=null;if(!balik&&history.state&&history.state.pu)history.back()}
+addEventListener('popstate',function(){tutupPU(1)});
+$('puS').onclick=function(e){var b=e.target.closest('[data-pu]');if(b){PU.on[+b.dataset.pu]=!PU.on[+b.dataset.pu];kemasPU()}};
+$('puA').onclick=function(){var x=PU.on.some(function(v){return!v});PU.on=PU.on.map(function(){return x});kemasPU()};
+$('puX').onclick=function(){tutupPU()};
+$('puM').onclick=function(){
+  var q=PU,L=q.L.filter(function(z,i){return q.on[i]});tutupPU();
+  // tunggu sejarah pelayar kembali dahulu, supaya butang Balik tidak menutup ujian
+  setTimeout(function(){buka('para',mukaUnit(q.r.para),{uji:L,siap:q.r.pu?null:['pu:'+q.t]})},60);
+};
+
 function tanya(tajuk,teks,btn){
   $('dT').textContent=tajuk;$('dP').textContent=teks;$('dA').innerHTML='';
   btn.forEach(function(b){
@@ -2080,7 +2142,7 @@ $('kandungan').onclick=function(e){
   if(d.buka==='s'){us=d.u.split(',').map(Number);buka('sabak',mukaUnit(us.map(sabakUnit)),{kunci:'s:'+d.u,siap:us.some(function(i){return!r.siapS[i]})?us.map(function(i){return(D.peranan==='USTAZ'?'s:':'sr:')+i}):null})}
   else if(d.sedia){us=+d.sedia;buka('sabak',mukaUnit([sabakUnit(us)]),{kunci:'s:'+us,sedia:1})}
   else if(d.buka==='p')buka('para',mukaUnit(r.para),{kunci:'p',siap:(D.peranan==='USTAZ'?r.pu:r.pr)?null:[(D.peranan==='USTAZ'?'pu:':'pr:')+t]});
-  else if(d.uji){us=senaraiUji(r.para,t);if(us.length)buka('para',mukaUnit(r.para),{uji:us,siap:r.pu?null:['pu:'+t]})}
+  else if(d.uji){pilihUji()}
   else if(d.buka==='m'){us=d.u.split(',').map(Number);buka('mokhtar',mukaUnit(us.map(mokUnit)),{kunci:'m:'+d.u,siap:us.every(function(i){return r.siapM[i]})?null:us.map(function(i){return'm:'+i})})}
   else if(d.ksl!==undefined){tab='mushaf';juzSalah=+d.ksl;lukis();scrollTo(0,0)}
   else if(d.juz){juzSalah=+d.juz;lukis();scrollTo(0,0)}
@@ -2107,7 +2169,7 @@ $('kandungan').onclick=function(e){
     else tanya('Log keluar?','Nanti kena masukkan PIN semula.',[['Keluar',function(){keluar('')}],['Tak jadi',null,1]]);
   }
 };
-$('tutup').onclick=tutupBaca;
+$('tutup').onclick=function(){var u=B.uji,n=u?u.lancar+u.salah:0;tutupBaca();if(n)toast(n+' jawapan disimpan')};
 $('mNext').onclick=function(){if(B.i<B.m.length-1)gerak(1);else if(D.peranan==='RUMAH')siapMurid();else ringkas()};$('mPrev').onclick=function(){gerak(-1)};
 $('ulangB').onclick=dahBaca;
 $('tebS').onclick=terusSoalan;$('tebU').onclick=undur;$('tebTukar').onclick=tukarSoalan;
@@ -2137,7 +2199,9 @@ $('panel').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;
   var h=pilih&&tandaHari(B.m[B.i].ms)[pilih.n+'-'+pilih.k],nt=$('nota')?$('nota').value.trim():'',d=b.dataset;
   if(d.tutupp){tutupPanel();return lukisMuka()}
-  if(!h)return;
+  var s0=keadaan()[B.m[B.i].ms+'-'+pilih.n+'-'+pilih.k];
+  if(!h&&!d.st)return;
+  if(!h){nt='';h={kali:1,sebab:s0&&s0.ustaz&&d.st!=='L'?s0.ustaz.sebab:''}}
   ingat(pilih);
   if(d.st)tanda(pilih,d.st,h.kali,h.sebab,nt);
   else if(d.sb)tanda(pilih,h.st,h.kali,h.sebab===d.sb?'':d.sb,nt);
